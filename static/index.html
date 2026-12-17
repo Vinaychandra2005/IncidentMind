@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IncidentMind | AI Incident Response</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">I</div>
+            <div>
+                <h2>IncidentMind</h2>
+                <small>AI INCIDENT RESPONSE</small>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <button class="nav-item active" data-page="dashboard">
+            ◫ &nbsp; Dashboard
+        </button>
+
+        <button class="nav-item" data-page="new-incident">
+            ＋ &nbsp; New Incident
+        </button>
+
+        <button class="nav-item" data-page="memory">
+            ◉ &nbsp; Incident Memory
+        </button>
+
+        <div class="sidebar-bottom">
+            <div class="status-dot"></div>
+            <span>AI Engine Connected</span>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h2 id="page-title">Dashboard</h2>
+                <p>Monitor, analyse and resolve software incidents.</p>
+            </div>
+            <div class="system-status">
+                <span class="status-dot"></span>
+                System Online
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+
+        <section id="dashboard" class="page active">
+
+            <div class="welcome">
+                <div>
+                    <h1>Incident Overview</h1>
+                    <p>Your AI-powered incident response workspace.</p>
+                </div>
+                <button class="primary-btn" onclick="showPage('new-incident')">
+                    + Analyse Incident
+                </button>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <span>Total Incidents</span>
+                    <h2 id="total-incidents">0</h2>
+                    <small>Analysed incidents</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Resolved Incidents</span>
+                    <h2 id="resolved-incidents">0</h2>
+                    <small>Successfully resolved</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Critical Incidents</span>
+                    <h2 id="critical-incidents">0</h2>
+                    <small>High-priority incidents</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Memory Records</span>
+                    <h2 id="memory-records">0</h2>
+                    <small>Locally recorded resolutions</small>
+                </div>
+
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Recent Incidents</h3>
+                        <p>Your recent incident analysis activity.</p>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Incident</th>
+                                <th>Severity</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="incident-table">
+                            <tr>
+                                <td colspan="4" class="empty">
+                                    No incidents analysed yet.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- NEW INCIDENT -->
+
+        <section id="new-incident" class="page">
+
+            <div class="section-heading">
+                <h1>Analyse New Incident</h1>
+                <p>Submit an error log to receive AI-powered diagnosis.</p>
+            </div>
+
+            <div class="panel">
+                <label for="error-log">Incident Error Log</label>
+
+                <textarea
+                    id="error-log"
+                    placeholder="Paste your application error logs here...
+
+Example:
+Database connection failed: connection timeout while connecting to MongoDB server"
+                ></textarea>
+
+                <div class="form-footer">
+                    <span>Groq AI + Hindsight Memory</span>
+                    <button class="primary-btn" id="analyse-btn"
+                        onclick="analyseIncident()">
+                        Analyse Incident →
+                    </button>
+                </div>
+
+                <div id="loading" class="loading hidden">
+                    Analysing incident and retrieving previous memories...
+                </div>
+
+                <div id="error-message" class="error-message hidden"></div>
+            </div>
+
+            <div id="analysis-section" class="hidden">
+
+                <div class="section-heading">
+                    <h2>AI Incident Diagnosis</h2>
+                    <p>Analysis generated using Groq and historical memory.</p>
+                </div>
+
+                <div class="panel">
+                    <div class="result-heading">
+                        <h3>AI Diagnosis</h3>
+                        <span class="ai-badge">AI GENERATED</span>
+                    </div>
+
+                    <div id="diagnosis" class="diagnosis"></div>
+                </div>
+
+                <div class="panel">
+                    <h3>Previous Incident Memories</h3>
+                    <p class="muted">
+                        Information retrieved from Hindsight memory.
+                    </p>
+                    <div id="previous-memories" class="memory-box"></div>
+                </div>
+
+                <div class="panel">
+                    <h3>Record Incident Resolution</h3>
+                    <p class="muted">
+                        Save the actual resolution so future incidents can
+                        benefit from this experience.
+                    </p>
+
+                    <label for="resolution">Resolution Details</label>
+
+                    <textarea id="resolution"
+                        placeholder="Enter the actual fix applied to resolve the incident..."></textarea>
+
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="successful">
+                        This resolution successfully fixed the incident.
+                    </label>
+
+                    <button class="primary-btn" id="save-btn"
+                        onclick="saveResolution()">
+                        Save to Hindsight Memory
+                    </button>
+
+                    <div id="save-message" class="success-message hidden"></div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- MEMORY -->
+
+        <section id="memory" class="page">
+
+            <div class="section-heading">
+                <h1>Incident Memory</h1>
+                <p>Explore incidents and resolutions recorded during this session.</p>
+            </div>
+
+            <div class="panel">
+                <h3>How IncidentMind Learns</h3>
+
+                <div class="memory-flow">
+                    <div class="flow-card">Incident<br>Submitted</div>
+                    <span>→</span>
+                    <div class="flow-card">AI<br>Analysis</div>
+                    <span>→</span>
+                    <div class="flow-card">Hindsight<br>Memory</div>
+                    <span>→</span>
+                    <div class="flow-card">Future<br>Recommendations</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Recorded Incidents</h3>
+                <div id="memory-list">
+                    <p class="empty">No incidents recorded yet.</p>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<script src="/static/script.js"></script>
+
+</body>
+</html>
