@@ -4,9 +4,14 @@ from hindsight_client import Hindsight
 
 load_dotenv()
 
+base_url = os.getenv("HINDSIGHT_BASE_URL")
+
+print("HINDSIGHT BASE URL:", repr(base_url))
+
 client = Hindsight(
-    base_url=os.getenv("HINDSIGHT_BASE_URL"),
-    api_key=os.getenv("HINDSIGHT_API_KEY")
+    base_url=base_url,
+    api_key=os.getenv("HINDSIGHT_API_KEY"),
+    timeout=60.0
 )
 
 BANK_ID = os.getenv("HINDSIGHT_BANK_ID")

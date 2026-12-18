@@ -25,8 +25,8 @@
             ◫ &nbsp; Dashboard
         </button>
 
-        <button class="nav-item" data-page="new-incident">
-            ＋ &nbsp; New Incident
+        <button class="nav-item" data-page="chat">
+            💬 &nbsp; Incident Chat
         </button>
 
         <button class="nav-item" data-page="memory">
@@ -61,8 +61,8 @@
                     <h1>Incident Overview</h1>
                     <p>Your AI-powered incident response workspace.</p>
                 </div>
-                <button class="primary-btn" onclick="showPage('new-incident')">
-                    + Analyse Incident
+                <button class="primary-btn" onclick="showPage('chat')">
+                    💬 Start Incident Chat
                 </button>
             </div>
 
@@ -125,89 +125,49 @@
 
         </section>
 
-        <!-- NEW INCIDENT -->
+        <section id="chat" class="page">
 
-        <section id="new-incident" class="page">
-
-            <div class="section-heading">
-                <h1>Analyse New Incident</h1>
-                <p>Submit an error log to receive AI-powered diagnosis.</p>
+            <div class="welcome">
+                <div>
+                    <h1>AI Troubleshooting Assistant</h1>
+                    <p>Describe your software issue and troubleshoot it step by step.</p>
+                </div>
             </div>
 
-            <div class="panel">
-                <label for="error-log">Incident Error Log</label>
+            <div class="panel chat-panel">
 
-                <textarea
-                    id="error-log"
-                    placeholder="Paste your application error logs here...
-
-Example:
-Database connection failed: connection timeout while connecting to MongoDB server"
-                ></textarea>
-
-                <div class="form-footer">
-                    <span>Groq AI + Hindsight Memory</span>
-                    <button class="primary-btn" id="analyse-btn"
-                        onclick="analyseIncident()">
-                        Analyse Incident →
-                    </button>
-                </div>
-
-                <div id="loading" class="loading hidden">
-                    Analysing incident and retrieving previous memories...
-                </div>
-
-                <div id="error-message" class="error-message hidden"></div>
-            </div>
-
-            <div id="analysis-section" class="hidden">
-
-                <div class="section-heading">
-                    <h2>AI Incident Diagnosis</h2>
-                    <p>Analysis generated using Groq and historical memory.</p>
-                </div>
-
-                <div class="panel">
-                    <div class="result-heading">
-                        <h3>AI Diagnosis</h3>
-                        <span class="ai-badge">AI GENERATED</span>
+                <div class="panel-heading">
+                    <div>
+                        <h3>IncidentMind Assistant</h3>
+                        <p>Powered by Groq AI and Hindsight Memory</p>
                     </div>
-
-                    <div id="diagnosis" class="diagnosis"></div>
-                </div>
-
-                <div class="panel">
-                    <h3>Previous Incident Memories</h3>
-                    <p class="muted">
-                        Information retrieved from Hindsight memory.
-                    </p>
-                    <div id="previous-memories" class="memory-box"></div>
-                </div>
-
-                <div class="panel">
-                    <h3>Record Incident Resolution</h3>
-                    <p class="muted">
-                        Save the actual resolution so future incidents can
-                        benefit from this experience.
-                    </p>
-
-                    <label for="resolution">Resolution Details</label>
-
-                    <textarea id="resolution"
-                        placeholder="Enter the actual fix applied to resolve the incident..."></textarea>
-
-                    <label class="checkbox-label">
-                        <input type="checkbox" id="successful">
-                        This resolution successfully fixed the incident.
-                    </label>
-
-                    <button class="primary-btn" id="save-btn"
-                        onclick="saveResolution()">
-                        Save to Hindsight Memory
+                    <button class="secondary-btn" onclick="startNewChat()">
+                        New Chat
                     </button>
-
-                    <div id="save-message" class="success-message hidden"></div>
                 </div>
+
+                <div id="chat-messages" class="chat-messages">
+                    <div class="chat-message assistant">
+                        <strong>IncidentMind</strong>
+                        <p>Hello! I'm ready to help you troubleshoot your software issue. Describe the error you're experiencing.</p>
+                    </div>
+                </div>
+
+                <div class="chat-input-area">
+                    <textarea
+                        id="chat-input"
+                        placeholder="Describe your error or issue..."
+                        rows="2"
+                    ></textarea>
+
+                    <button class="primary-btn" id="send-chat-btn" onclick="sendChatMessage()">
+                        Send
+                    </button>
+                </div>
+
+                <small class="chat-hint">
+                    IncidentMind provides troubleshooting recommendations. It does not execute commands.
+                </small>
 
             </div>
 

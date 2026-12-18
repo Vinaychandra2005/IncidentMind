@@ -1,10 +1,7 @@
 const API_URL = window.location.origin;
 
-;
-
-let currentIncident = null;
-let currentDiagnosis = null;
-let currentIncidentId = null;
+let chatConversation = [];
+let isChatSending = false;
 
 // Store demo activity in browser storage
 let incidents = JSON.parse(
@@ -34,12 +31,12 @@ function showPage(pageId) {
 
     const titles = {
         dashboard: "Dashboard",
-        "new-incident": "New Incident",
-        memory: "Incident Memory"
+        memory: "Incident Memory",
+        chat: "Incident Chat"
     };
 
     document.getElementById("page-title").textContent =
-        titles[pageId];
+        titles[pageId] || "IncidentMind";
 
     if (pageId === "dashboard") {
         updateDashboard();
@@ -63,193 +60,6 @@ function saveLocalActivity() {
         "incidentmind_incidents",
         JSON.stringify(incidents)
     );
-}
-
-// ANALYSE INCIDENT
-
-async function analyseIncident() {
-    const errorLog = document.getElementById("error-log").value.trim();
-
-    const loading = document.getElementById("loading");
-    const errorMessage = document.getElementById("error-message");
-    const analysisSection = document.getElementById("analysis-section");
-    const analyseButton = document.getElementById("analyse-btn");
-
-    if (!errorLog) {
-        alert("Please enter an incident error log.");
-        return;
-    }
-
-    loading.classList.remove("hidden");
-    errorMessage.classList.add("hidden");
-    analysisSection.classList.add("hidden");
-    analyseButton.disabled = true;
-
-    currentIncident = errorLog;
-    currentDiagnosis = null;
-
-    try {
-        const response = await fetch(`${API_URL}/analyse`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                error_log: errorLog
-            })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.detail || "Incident analysis failed.");
-        }
-
-        currentDiagnosis = data.diagnosis;
-        currentIncidentId = data.incident_id;
-        document.getElementById("diagnosis").textContent =
-            data.diagnosis;
-
-        document.getElementById("previous-memories").textContent =
-            data.previous_memories || "No previous incidents found.";
-
-        // Determine severity from AI diagnosis
-        const severityMatch = data.diagnosis.match(
-            /severity[\s\S]{0,100}?(critical|high|medium|low)/i
-        );
-
-        const severity = severityMatch
-            ? severityMatch[1].toLowerCase()
-            : "unknown";
-
-        incidents.unshift({
-            error: errorLog,
-            diagnosis: data.diagnosis,
-            severity: severity,
-            resolved: false,
-            date: new Date().toLocaleDateString()
-        });
-
-        // Keep latest 50 browser records
-        incidents = incidents.slice(0, 50);
-
-        saveLocalActivity();
-        updateDashboard();
-
-        analysisSection.classList.remove("hidden");
-
-        document.getElementById("resolution").value = "";
-        document.getElementById("successful").checked = false;
-
-        document.getElementById("save-message").classList.add("hidden");
-
-    } catch (error) {
-        errorMessage.textContent =
-            "Error: " + error.message +
-            ". Check whether your FastAPI backend is running.";
-
-        errorMessage.classList.remove("hidden");
-
-    } finally {
-        loading.classList.add("hidden");
-        analyseButton.disabled = false;
-    }
-}
-
-// SAVE RESOLUTION TO HINDSIGHT
-
-async function saveResolution() {
-    const resolution = document.getElementById("resolution")
-        .value.trim();
-
-    const successful = document.getElementById("successful").checked;
-
-    const saveButton = document.getElementById("save-btn");
-    const message = document.getElementById("save-message");
-
-    if (!currentIncident || !currentDiagnosis) {
-        alert("Please analyse an incident first.");
-        return;
-    }
-
-    if (!resolution) {
-        alert("Please enter the actual resolution details.");
-        return;
-    }
-
-    saveButton.disabled = true;
-    message.classList.add("hidden");
-
-    try {
-        const response = await fetch(`${API_URL}/resolve`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                incident_id: currentIncidentId,
-                error_log: currentIncident,
-                diagnosis: currentDiagnosis,
-                resolution: resolution,
-                successful: successful
-            })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.detail || "Could not save incident.");
-        }
-
-        // Update browser activity
-        const incident = incidents.find(
-            item => item.error === currentIncident &&
-                    !item.resolved
-        );
-
-        if (incident) {
-            incident.resolved = successful;
-            incident.resolution = resolution;
-            incident.resolutionDate = new Date().toLocaleString("en-IN", {
-                dateStyle: "medium",
-                timeStyle: "short"
-            });
-        }
-
-        saveLocalActivity();
-        updateDashboard();
-        updateMemoryPage();
-
-        message.textContent = data.message ||
-            "Incident saved successfully.";
-
-        message.classList.remove("hidden");
-
-        // Reset incident form after successful save
-        setTimeout(() => {
-            document.querySelectorAll("textarea").forEach(field => {
-                field.value = "";
-            });
-
-            document.getElementById("successful").checked = true;
-
-            currentIncident = null;
-            currentDiagnosis = null;
-
-            message.classList.add("hidden");
-
-            // Refresh the page to prepare for a new incident
-            window.location.reload();
-
-        }, 1500);
-
-    } catch (error) {
-        message.textContent = "Error: " + error.message;
-        message.classList.remove("hidden");
-
-    } finally {
-        saveButton.disabled = false;
-    }
 }
 
 // DASHBOARD STATISTICS
@@ -418,3 +228,116 @@ function escapeHTML(value) {
 
 updateDashboard();
 updateMemoryPage();
+
+// ======================================
+// INCIDENTMIND TROUBLESHOOTING CHAT
+// ======================================
+
+function appendChatMessage(role, content) {
+    const chatMessages = document.getElementById("chat-messages");
+
+    const message = document.createElement("div");
+    message.className = `chat-message ${role}`;
+
+    const heading = document.createElement("strong");
+    heading.textContent = role === "user" ? "You" : "IncidentMind";
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = content;
+
+    message.appendChild(heading);
+    message.appendChild(paragraph);
+
+    chatMessages.appendChild(message);
+
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+
+async function sendChatMessage() {
+    if (isChatSending) return;
+
+    const input = document.getElementById("chat-input");
+    const button = document.getElementById("send-chat-btn");
+
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    // Add user message
+    chatConversation.push({
+        role: "user",
+        content: message
+    });
+
+    appendChatMessage("user", message);
+
+    input.value = "";
+    isChatSending = true;
+    button.disabled = true;
+    button.textContent = "Thinking...";
+
+    const loadingMessage = document.createElement("div");
+    loadingMessage.className = "chat-message assistant";
+    loadingMessage.textContent = "IncidentMind is analysing your message...";
+    loadingMessage.id = "chat-loading";
+
+    document.getElementById("chat-messages").appendChild(loadingMessage);
+
+    try {
+        const response = await fetch(`${API_URL}/chat`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                conversation: chatConversation
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Unable to process your request.");
+        }
+
+        chatConversation.push({
+            role: "assistant",
+            content: data.reply
+        });
+
+        appendChatMessage("assistant", data.reply);
+
+    } catch (error) {
+        appendChatMessage(
+            "assistant",
+            `Sorry, something went wrong: ${error.message}`
+        );
+
+        // Remove the failed user message from conversation
+        chatConversation.pop();
+
+    } finally {
+        document.getElementById("chat-loading")?.remove();
+
+        isChatSending = false;
+        button.disabled = false;
+        button.textContent = "Send";
+        input.focus();
+    }
+}
+
+
+// Start a fresh conversation
+function startNewChat() {
+    chatConversation = [];
+
+    const chatMessages = document.getElementById("chat-messages");
+
+    chatMessages.innerHTML = "";
+
+    appendChatMessage(
+        "assistant",
+        "Hello! I'm IncidentMind. Describe your software issue, and I'll help you troubleshoot it step by step."
+    );
+}

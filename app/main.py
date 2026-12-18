@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from app.services.groq_service import analyse_incident
+from app.services.groq_service import chat_with_incidentmind
 from app.services.hindsight_service import (
     recall_incidents,
     remember_incident
@@ -46,6 +47,12 @@ def frontend():
 class IncidentRequest(BaseModel):
     error_log: str
 
+class ChatMessage(BaseModel):
+    role: str
+    content: str
+
+class ChatRequest(BaseModel):
+    conversation: list[ChatMessage]
 
 class ResolutionRequest(BaseModel):
     incident_id: int
@@ -145,6 +152,48 @@ def get_incidents():
         return {
             "total_incidents": len(incidents),
             "incidents": incidents
+        }
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
+
+@app.post("/chat")
+def incident_chat(request: ChatRequest):
+
+    if not request.conversation:
+        raise HTTPException(
+            status_code=400,
+            detail="Please provide a conversation."
+        )
+
+    try:
+        conversation = [
+            message.model_dump()
+            for message in request.conversation
+        ]
+
+        latest_user_message = next(
+            (
+                message["content"]
+                for message in reversed(conversation)
+                if message["role"] == "user"
+            ),
+            ""
+        )
+
+        memories = recall_incidents(latest_user_message)
+
+        reply = chat_with_incidentmind(
+            conversation,
+            memories
+        )
+
+        return {
+            "reply": reply,
+            "previous_memories": memories
         }
 
     except Exception as e:
