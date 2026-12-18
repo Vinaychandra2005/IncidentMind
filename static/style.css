@@ -41,12 +41,18 @@ button {
 
 .sidebar {
     width: 255px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
     background: var(--sidebar);
     border-right: 1px solid var(--border);
     padding: 28px 18px;
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
+    overflow-y: auto;
+    z-index: 1000;
 }
 
 .brand {
@@ -137,6 +143,7 @@ button {
 .main-content {
     flex: 1;
     min-width: 0;
+    margin-left: 255px;
     padding: 0 38px 45px;
 }
 
